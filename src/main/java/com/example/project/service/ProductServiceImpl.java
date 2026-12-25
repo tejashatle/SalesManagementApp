@@ -8,12 +8,16 @@ import org.springframework.stereotype.Service;
 import com.example.project.entity.Product;
 import com.example.project.entity.User;
 import com.example.project.repository.ProductRepository;
+import com.example.project.repository.UserRepository;
 
 @Service
 public class ProductServiceImpl implements ProductService{
 	
 	@Autowired
 	private ProductRepository productRepository;
+	
+	@Autowired
+	private UserRepository userRepository;
 
 	@Override
 	public List<Product> getProducts() {
@@ -22,6 +26,9 @@ public class ProductServiceImpl implements ProductService{
 
 	@Override
 	public Product addProduct(Product product) {
+		
+		User user = userRepository.getById(product.getUser().getUserId());
+		product.setUser(user);
 		
 		List<Product> existingProduct = productRepository.findByProductName(product.getProductName());
 		if(null != existingProduct && !existingProduct.isEmpty()) {
