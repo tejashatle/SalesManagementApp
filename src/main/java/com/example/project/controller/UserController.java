@@ -5,16 +5,17 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.example.project.entity.User;
 import com.example.project.service.UserService;
@@ -36,22 +37,12 @@ public class UserController {
 	}
 	
 	
-	@PostMapping("/addUser")
-	public ResponseEntity<User> addUser(@RequestBody User user){
+	@PutMapping
+	public ResponseEntity<User> updateUser(@RequestBody User user){
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
 		
-		User savedUser = userService.addUser(user);
-		
-		if(savedUser != null) {
-			return new ResponseEntity<User>(savedUser, HttpStatus.OK);
-		}
-		
-		return new ResponseEntity("User with same username exist.", HttpStatus.NOT_FOUND);
-	}
-	
-	@PutMapping("/{userId}")
-	public ResponseEntity<User> updateUser(@PathVariable("userId") int userId, @RequestBody User user){
-		
-		User updateUser = userService.updateUser(userId, user);
+		User updateUser = userService.updateUser(userName, user);
 		
 		if(updateUser != null) {
 			return new ResponseEntity<User>(updateUser, HttpStatus.OK);
@@ -60,20 +51,24 @@ public class UserController {
 		return new ResponseEntity("User updation failed...", HttpStatus.NOT_FOUND);
 	}
 	
-	@DeleteMapping("/{userId}")
-	public String deleteUser(@PathVariable("userId") int userId){
+	@DeleteMapping
+	public String deleteUser(){
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
 		
-		String result = userService.deleteUser(userId);
+		String result = userService.deleteUser(userName);
 		if(result != null) {
 			return result;
 		}
 		return null;
 	}
 	
-	@PatchMapping("/{userId}/{userPassword}")
-	public String resetPassword(@PathVariable("userId") int userId, @PathVariable("userPassword") String userPassword) {
+	@PatchMapping
+	public String resetPassword(@RequestBody User user) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
 		
-		String result = userService.resetPassword(userId, userPassword);
+		String result = userService.resetPassword(userName, user.getPassword());
 		if(null != result) {
 			return result;
 		}

@@ -1,17 +1,23 @@
 package com.example.project.entity;
 
+import java.util.List;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 public class User {
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int userId;
+	private Integer userId;
 	
 	@Column(unique = true)
 	private String userName;
@@ -22,11 +28,36 @@ public class User {
 	
 	private String password;
 
-	public int getUserId() {
-		return userId;
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+	@Column(name = "role_name", nullable = false)
+	private List<String> roles;
+
+	public User() {
 	}
 
-	public void setUserId(int userId) {
+	public User(Integer userId, String userName, String fullName, String email, String password, List<String> roles) {
+		super();
+		this.userId = userId;
+		this.userName = userName;
+		this.fullName = fullName;
+		this.email = email;
+		this.password = password;
+		this.roles = roles;
+	}
+
+	public List<String> getRoles() {
+		return roles;
+	}
+
+	public void setRoles(List<String> roles) {
+		this.roles = roles;
+	}
+
+	public Integer getUserId() {
+		return userId;
+	}
+	public void setUserId(Integer userId) {
 		this.userId = userId;
 	}
 

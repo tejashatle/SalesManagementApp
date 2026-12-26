@@ -1,10 +1,12 @@
 package com.example.project.service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.project.entity.User;
@@ -15,6 +17,8 @@ public class UserServiceImpl implements UserService{
 	
 	@Autowired
 	private UserRepository userRepository;
+	
+	private static final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 	@Override
 	public List<User> getUsers() {
@@ -32,14 +36,27 @@ public class UserServiceImpl implements UserService{
 		return userRepository.save(user);
 	}
 	
+	@Override
+	public User addNewUser(User user) {
+		
+		List<User> usr = userRepository.findByUserName(user.getUserName());
+		if(null != usr && !usr.isEmpty()) {
+			return null;
+		}
+		user.setPassword(passwordEncoder.encode(user.getPassword()));
+		user.setRoles(Arrays.asList("USER"));
+		return userRepository.save(user);
+	}
+	
 	public Optional<User> getUserById(int userId) {
 		return userRepository.findById(userId);
 	}
 
 	@Override
-	public User updateUser(int userId, User user) {
+	public User updateUser(String userName, User user) {
 		
-		User userToUpdate = getUserById(userId).orElse(null);
+		List<User> usersList = userRepository.findByUserName(userName);
+		User userToUpdate = usersList.size() > 0 ? usersList.get(0) : null;
 		
 		if(null != userToUpdate) {
 			userToUpdate.setUserName(user.getUserName());
@@ -55,9 +72,11 @@ public class UserServiceImpl implements UserService{
 	}
 
 	@Override
-	public String deleteUser(int userId) {
+	public String deleteUser(String userName) {
 		
-		User userToDelete = getUserById(userId).orElse(null);
+		List<User> usersList = userRepository.findByUserName(userName);
+		User userToDelete = usersList.size() > 0 ? usersList.get(0) : null;
+		
 		if(null != userToDelete) {
 			userRepository.delete(userToDelete);
 			return "User deleted";
@@ -66,9 +85,11 @@ public class UserServiceImpl implements UserService{
 	}
 
 	@Override
-	public String resetPassword(int userId, String userPassword) {
+	public String resetPassword(String userName, String userPassword) {
 		
-		User userToResetPass = getUserById(userId).orElse(null);
+		List<User> usersList = userRepository.findByUserName(userName);
+		User userToResetPass = usersList.size() > 0 ? usersList.get(0) : null;
+		
 		
 		if(null != userToResetPass) {
 			userToResetPass.setPassword(userPassword);

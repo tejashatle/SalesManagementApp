@@ -11,13 +11,15 @@ public interface UserService {
 	
 	public User addUser(User user);
 	
-	public User updateUser(int userId, User user);
+	public User addNewUser(User user);
+
+	public User updateUser(String userName, User user);
 	
-	public String deleteUser(int userId);
+	public String deleteUser(String userName);
 	
 	public Optional<User> getUserById(int userId);
 	
-	public String resetPassword(int userId, String userPassword);
+	public String resetPassword(String userName, String userPassword);
 	
 	public User validateUser(String username, String password);
 
