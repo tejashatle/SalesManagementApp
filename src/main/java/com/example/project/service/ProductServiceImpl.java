@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import com.example.project.entity.Product;
 import com.example.project.entity.User;
+import com.example.project.exception.InvalidProductUserException;
+import com.example.project.exception.NoSuchProductExistException;
 import com.example.project.repository.ProductRepository;
 import com.example.project.repository.UserRepository;
 
@@ -18,17 +20,29 @@ public class ProductServiceImpl implements ProductService{
 	
 	@Autowired
 	private UserRepository userRepository;
-
-	@Override
-	public List<Product> getProducts() {
-		return productRepository.findAll();
+	
+	public Product setProductUser(String username, Product product) {
+		List<User> users = userRepository.findByUserName(username);
+		User user = users.size() > 0 ? users.get(0) : null;
+		product.setUser(user);
+		return product;
 	}
 
 	@Override
-	public Product addProduct(Product product) {
+	public List<Product> getProducts(String userName) {
 		
-		User user = userRepository.getById(product.getUser().getUserId());
-		product.setUser(user);
+		List<User> users = userRepository.findByUserName(userName);
+		User user = users.size() > 0 ? users.get(0) : null;
+		if(user != null) {
+			return productRepository.findByUser_UserId(user.getUserId());			
+		}
+		
+		return null;
+	}
+
+	@Override
+	public Product addProduct(String userName, Product product) {
+		setProductUser(userName, product);
 		
 		List<Product> existingProduct = productRepository.findByProductName(product.getProductName());
 		if(null != existingProduct && !existingProduct.isEmpty()) {
@@ -38,26 +52,45 @@ public class ProductServiceImpl implements ProductService{
 	}
 	
 
-	public Product getUserById(int productId) {
-		return productRepository.getById(productId);
+	public Product getProductById(int productId) {
+		return productRepository.findById(productId).orElse(null);
 	}
 
-
-	@Override
-	public Product updateProduct(int productId, Product product) {
-		Product productToUpdate = getUserById(productId);
+	public boolean checkIfProductWithUser(Product productToUpdate, String username) throws InvalidProductUserException {
 		
-		List<Product> existingProduct = productRepository.findByProductName(product.getProductName());
-		if(null != existingProduct && !existingProduct.isEmpty()) {
-			return null;
+		User user = productToUpdate.getUser();
+		if(user.getUserName() != username) {
+			throw new InvalidProductUserException("Product is not associated with username");
+		}
+		return false;
+	}
+	
+	
+	@Override
+	public Product updateProduct(int productId, Product product, String username) throws NoSuchProductExistException {
+		
+		Product productToUpdate = getProductById(productId);
+		if (productToUpdate == null) {
+			throw new NoSuchProductExistException("Product does not exist");
+		}
+
+		try {
+			if(productToUpdate.getUser() != null && productToUpdate.getUser().getUserName() != null) {
+				checkIfProductWithUser(productToUpdate, username);
+			}else {
+				throw new NoSuchProductExistException("Product does not exist");
+			}
+		}catch(InvalidProductUserException ex) {
+			System.out.println("Caught exception: "+ ex.getMessage());
 		}
 		
-		if(null != productToUpdate) {
+			productToUpdate.setProductName(product.getProductName());
 			productToUpdate.setDescription(product.getDescription());
 			productToUpdate.setCategory(product.getCategory());
 			productToUpdate.setBuyingPrice(product.getBuyingPrice());
 			productToUpdate.setVendorName(product.getVendorName());
-		}
+			setProductUser(username, product);
+		
 		
 		Product updatedProduct = productRepository.save(productToUpdate);
 		if(null != updatedProduct) {
@@ -67,8 +100,13 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 	@Override
-	public String deleteProduct(int productId) {
-		Product productToDelete = getUserById(productId);
+	public String deleteProduct(int productId, String username) {
+		Product productToDelete = getProductById(productId);
+		try {
+			checkIfProductWithUser(productToDelete, username);
+		}catch(InvalidProductUserException ex) {
+			System.out.println("Caught exception: "+ ex.getMessage());
+		}
 		if(null != productToDelete) {
 			productRepository.delete(productToDelete);
 			return "Product deleted...";
@@ -76,10 +114,7 @@ public class ProductServiceImpl implements ProductService{
 		return null;
 	}
 
-	@Override
-	public Product getProductById(int productId) {
-		return productRepository.getById(productId);
-	}
+	
 	
 
 

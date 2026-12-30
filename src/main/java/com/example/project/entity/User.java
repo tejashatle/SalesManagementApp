@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class User {
@@ -33,10 +34,16 @@ public class User {
 	@Column(name = "role_name", nullable = false)
 	private List<String> roles;
 
+	@OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+	private List<Product> products;
+
+
 	public User() {
+		super();
 	}
 
-	public User(Integer userId, String userName, String fullName, String email, String password, List<String> roles) {
+	public User(Integer userId, String userName, String fullName, String email, String password, List<String> roles,
+			List<Product> products) {
 		super();
 		this.userId = userId;
 		this.userName = userName;
@@ -44,6 +51,7 @@ public class User {
 		this.email = email;
 		this.password = password;
 		this.roles = roles;
+		this.products = products;
 	}
 
 	public List<String> getRoles() {
@@ -92,8 +100,12 @@ public class User {
 	public void setPassword(String password) {
 		this.password = password;
 	}
-	
-	
-	
-	
+
+	public List<Product> getProducts() {
+		return products;
+	}
+
+	public void setProducts(List<Product> products) {
+		this.products = products;
+	}
 }

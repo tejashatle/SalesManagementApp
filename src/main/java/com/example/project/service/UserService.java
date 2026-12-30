@@ -3,11 +3,14 @@ package com.example.project.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.example.project.entity.Product;
 import com.example.project.entity.User;
 
 public interface UserService {
 	
 	public List<User> getUsers();
+	
+	public List<Product> getAllProductsByUserName(String username);
 	
 	public User addUser(User user);
 	

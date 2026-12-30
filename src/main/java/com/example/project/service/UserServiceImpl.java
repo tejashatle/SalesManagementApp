@@ -9,6 +9,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.project.entity.Product;
 import com.example.project.entity.User;
 import com.example.project.repository.UserRepository;
 
@@ -24,6 +25,16 @@ public class UserServiceImpl implements UserService{
 	public List<User> getUsers() {
 		
 		return userRepository.findAll();
+	}
+	
+	@Override
+	public List<Product> getAllProductsByUserName(String username) {
+		
+		List<User> users = userRepository.findByUserName(username);
+		if(null != users && !users.isEmpty()) {
+			return null;
+		}
+		return users.get(0).getProducts();
 	}
 
 	@Override
@@ -92,7 +103,7 @@ public class UserServiceImpl implements UserService{
 		
 		
 		if(null != userToResetPass) {
-			userToResetPass.setPassword(userPassword);
+			userToResetPass.setPassword(passwordEncoder.encode(userPassword));
 			userRepository.save(userToResetPass);
 			return "User password reseted successfully";
 		}

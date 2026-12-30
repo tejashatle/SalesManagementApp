@@ -9,4 +9,6 @@ import com.example.project.entity.Product;
 public interface ProductRepository extends JpaRepository<Product, Integer>{
 
 	List<Product> findByProductName(String productName);
+	
+	List<Product> findByUser_UserId(Integer userId);
 }
