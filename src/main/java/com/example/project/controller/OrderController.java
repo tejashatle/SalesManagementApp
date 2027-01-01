@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.project.entity.Orders;
-import com.example.project.entity.Product;
 import com.example.project.entity.User;
+import com.example.project.repository.UserRepository;
 import com.example.project.service.OrderService;
 
 @RestController
@@ -26,17 +28,27 @@ public class OrderController {
 	@Autowired
 	private OrderService orderService;
 	
-	@GetMapping("/orders")
-	public List<Orders> getOrder(){
+	@Autowired
+	private UserRepository userRepository;
+	
+	@GetMapping
+	public ResponseEntity<List<Orders>> getOrder(){
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
 		
-		List<Orders> order = orderService.getOrders();
-		
-		return order;
+		List<Orders> orders = orderService.getOrders(userName);
+		if(orders == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(orders);
 	}
 	
-	@PostMapping("/addOrder")
+	@PostMapping
 	public ResponseEntity<Orders> addOrder(@RequestBody Orders order){
-		Orders savedOrders = orderService.addOrder(order);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
+		
+		Orders savedOrders = orderService.addOrder(order, userName);
 		
 		if(savedOrders != null) {
 			return new ResponseEntity<Orders>(savedOrders, HttpStatus.OK);
