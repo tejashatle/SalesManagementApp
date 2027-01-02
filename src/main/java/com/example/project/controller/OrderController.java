@@ -18,6 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.project.entity.Orders;
 import com.example.project.entity.User;
+import com.example.project.exception.InvalidCustomerUserException;
+import com.example.project.exception.InvalidProductUserException;
+import com.example.project.exception.NoSuchCustomerExistException;
+import com.example.project.exception.NoSuchProductExistException;
 import com.example.project.repository.UserRepository;
 import com.example.project.service.OrderService;
 
@@ -44,7 +48,7 @@ public class OrderController {
 	}
 	
 	@PostMapping
-	public ResponseEntity<Orders> addOrder(@RequestBody Orders order){
+	public ResponseEntity<Orders> addOrder(@RequestBody Orders order) throws NoSuchProductExistException, InvalidCustomerUserException, NoSuchCustomerExistException, InvalidProductUserException{
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String userName = authentication.getName();
 		
@@ -58,9 +62,11 @@ public class OrderController {
 	}
 	
 	@PutMapping("/{orderId}")
-	public ResponseEntity<Orders> updateOrders(@PathVariable("orderId") int orderId, @RequestBody Orders orders){
+	public ResponseEntity<Orders> updateOrders(@PathVariable("orderId") int orderId, @RequestBody Orders orders) throws NoSuchProductExistException, InvalidProductUserException{
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
 		
-		Orders orderToBeUpdated = orderService.updateOrder(orderId, orders);
+		Orders orderToBeUpdated = orderService.updateOrder(orderId, orders, userName);
 		
 		if(orderToBeUpdated != null) {
 			return new ResponseEntity<Orders>(orderToBeUpdated, HttpStatus.OK);

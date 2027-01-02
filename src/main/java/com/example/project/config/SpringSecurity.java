@@ -21,7 +21,7 @@ public class SpringSecurity{
 
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) {
-		http.authorizeHttpRequests((authZ) -> authZ.requestMatchers("/product/**", "/user/**","/customer/**").authenticated()
+		http.authorizeHttpRequests((authZ) -> authZ.requestMatchers("/product/**", "/user/**","/customer/**", "/order/**").authenticated()
 													.anyRequest().permitAll())
 									.httpBasic(Customizer.withDefaults());
 		http.csrf(csrf -> csrf.disable());

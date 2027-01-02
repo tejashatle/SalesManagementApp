@@ -44,7 +44,7 @@ public class ProductServiceImpl implements ProductService{
 	public Product addProduct(String userName, Product product) {
 		setProductUser(userName, product);
 		
-		List<Product> existingProduct = productRepository.findByProductName(product.getProductName());
+		List<Product> existingProduct = productRepository.findByProductNameAndUser_UserName(product.getProductName(), userName);
 		if(null != existingProduct && !existingProduct.isEmpty()) {
 			return null;
 		}
@@ -89,6 +89,8 @@ public class ProductServiceImpl implements ProductService{
 			productToUpdate.setCategory(product.getCategory());
 			productToUpdate.setBuyingPrice(product.getBuyingPrice());
 			productToUpdate.setVendorName(product.getVendorName());
+			productToUpdate.setSellingPrice(product.getSellingPrice());
+			productToUpdate.setQuantity(product.getQuantity());
 			setProductUser(username, product);
 		
 		

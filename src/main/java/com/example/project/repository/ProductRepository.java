@@ -11,4 +11,6 @@ public interface ProductRepository extends JpaRepository<Product, Integer>{
 	List<Product> findByProductName(String productName);
 	
 	List<Product> findByUser_UserId(Integer userId);
+	
+	List<Product> findByProductNameAndUser_UserName(String productName, String userName);
 }
